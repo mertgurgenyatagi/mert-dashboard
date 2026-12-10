@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>06 · Espresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/dash.js"></script>
+<style>
+:root {
+  --bg: #16100D;
+  --card: #221A15;
+  --card-2: #2E241D;
+  --ink: #F4EADD;
+  --muted: #B6A693;
+  --faint: #6F6155;
+  --cream: #F1E5D3;
+  --bean: #2A1D15;
+  --caramel: #D89C5E;
+  --blue: #3F6FF0;
+  --gh: #F4EADD;
+  --r: 24px;
+  --sh: inset 0 1px 0 rgba(255,235,210,.05), 0 26px 48px -22px rgba(0,0,0,.8), 0 8px 16px -8px rgba(0,0,0,.5);
+  --serif: "DM Serif Display", Georgia, serif;
+}
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 "DM Sans", system-ui, sans-serif; }
+.page {
+  height: 100vh; padding: 38px 54px;
+  display: grid; gap: 22px;
+  grid-template-columns: 1.22fr .62fr 1.4fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); position: relative; }
+h2 { font: 400 26px/1 var(--serif); }
+h2 i { color: var(--caramel); }
+
+/* image */
+.hero { overflow: hidden; }
+.hero [data-slot="photo"] { position: absolute; inset: 0; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 40%, rgba(22,14,9,.85)); }
+.img-change { color: var(--ink); background: rgba(22,16,13,.55); backdrop-filter: blur(8px); border-radius: 50%; }
+.bigtext { position: absolute; z-index: 2; left: 32px; right: 32px; bottom: 24px; font: 400 50px/1.02 var(--serif); color: var(--cream); }
+
+/* weather: a timeline */
+.weather { padding: 24px 24px 20px; display: flex; flex-direction: column; }
+.weather .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.weather ul { flex: 1; display: flex; flex-direction: column; justify-content: space-between; margin-top: 18px; position: relative; }
+.weather ul::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; border-left: 2px dotted #4A3B30; }
+.wx { position: relative; display: grid; grid-template-columns: 36px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; }
+.wx-icon { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 50%; background: var(--card-2); padding: 8px; color: var(--caramel); box-shadow: 0 0 0 5px var(--card); }
+.wx-time { grid-column: 2; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.wx-desc { grid-column: 2; grid-row: 2; font-size: 14px; }
+.wx-temp { grid-column: 3; grid-row: 1 / 3; font: 400 38px/1 var(--serif); }
+.wx-rain { display: none; }
+
+/* calendar: cream card */
+.cal { background: var(--cream); color: var(--bean); padding: 22px 24px 18px; display: flex; flex-direction: column; }
+.cal-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.cal-top h2 { font-size: 36px; }
+.cal-top h2 i { color: #A4642B; }
+.cal-top span { font-size: 14px; font-weight: 600; color: #7A6550; }
+.cal [data-slot="calendar"] { flex: 1; display: flex; flex-direction: column; }
+.cal-head { padding-bottom: 6px; }
+.cal-dow { font-size: 12.5px; font-weight: 700; color: #7A6550; padding-left: 8px; }
+.cal { min-height: 0; }
+.cal-grid { flex: 1; min-height: 0; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.cal-day { border-radius: 12px; padding: 4px 8px; overflow: hidden; }
+.cal-day .n { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.cal-day.is-weekend .n { color: #A4642B; }
+.cal-day.is-past { opacity: .4; }
+.cal-day.has-event { background: #E7D3B8; }
+.cal-ev { font-size: 11.5px; font-weight: 600; line-height: 1.1; color: #6B3F17; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 1px; }
+.cal-day.is-today { background: var(--blue); color: #fff; box-shadow: 0 8px 16px -8px rgba(40,70,200,.8); }
+.cal-day.is-today .cal-ev { color: #DCE5FF; }
+.cal-mon { font-size: 11px; font-weight: 700; color: #A4642B; margin-left: 4px; }
+
+/* shortcuts */
+.shortcuts { display: grid; place-items: center; }
+.shortcuts ul { display: grid; grid-template-columns: repeat(3, 108px); gap: 20px 54px; }
+.bm { gap: 10px; }
+.bm-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--card-2); color: var(--brand); padding: 25px; box-shadow: var(--sh); transition: transform .2s, box-shadow .2s; }
+.bm:hover .bm-icon { transform: translateY(-3px); box-shadow: var(--sh), inset 0 0 0 2px var(--caramel); }
+.bm-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+/* middle */
+.mid { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+.wiki { height: 64px; padding: 0 20px; gap: 12px; }
+.wiki-w { width: 22px; height: 22px; color: var(--caramel); }
+.wiki-input { font: italic 400 18px var(--serif); }
+.wiki-input::placeholder { color: var(--muted); }
+.wiki-kbd { font: 600 12px "DM Sans"; color: var(--faint); }
+.notes { flex: 1; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.notes [data-slot="notes"] { flex: 1; }
+.notes-area { font: 400 15.5px/1.75 "DM Sans"; }
+
+/* right */
+.right { display: grid; grid-template-columns: .9fr 1.14fr; grid-template-rows: 1fr auto; gap: 22px; min-height: 0; }
+.todo { grid-row: 1 / 3; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.tasks { display: flex; flex-direction: column; gap: 2px; }
+.task { gap: 12px; padding: 9px 0; font-size: 16.5px; font-weight: 500; }
+.tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--faint); padding: 3px; color: var(--bean); }
+.task.is-done .tick { background: var(--caramel); border-color: var(--caramel); }
+.task.is-done .tick svg { stroke-width: 3; }
+.task.is-done .task-text { color: var(--faint); }
+.task-add { color: var(--muted); }
+.task-add .tick { border: 0; color: var(--muted); }
+.task-input::placeholder { color: var(--muted); }
+.x { color: var(--muted); }
+
+.events { padding: 20px 24px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+.ev { gap: 14px; padding: 5px 0; }
+.ev + .ev { border-top: 1px solid #33281F; }
+.ev-date { display: flex; align-items: baseline; gap: 6px; width: 66px; }
+.ev-d { font: 400 24px/1 var(--serif); color: var(--caramel); order: -1; }
+.ev-dow { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ev-m { display: none; }
+.ev-name { font-size: 15px; font-weight: 500; }
+.ev-rel { font-size: 12.5px; color: var(--muted); }
+.ev.is-today .ev-d { color: #8FAEFF; }
+.ev.is-today .ev-rel { color: #8FAEFF; }
+
+.matches { padding: 16px 24px 12px; }
+.matches h2 { margin-bottom: 6px; font-size: 22px; }
+.m { grid-template-columns: 76px 1fr 56px 1fr; gap: 10px; padding: 4px 0; font-size: 14.5px; font-weight: 500; }
+.m-when { font-size: 12.5px; color: var(--muted); }
+.m-rel { display: none; }
+.m-home { justify-content: flex-end; }
+.m-mid { text-align: center; font: 400 20px/1 var(--serif); }
+.m.is-played .m-mid { color: var(--caramel); }
+.m-time { font: 600 13px "DM Sans"; color: var(--muted); }
+.m-dash { margin: 0 3px; }
+.m-comp { display: none; }
+.m:hover .m-team { text-decoration: underline; text-decoration-color: var(--caramel); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="card hero" aria-label="Image">
+    <div data-slot="photo"></div>
+    <p class="bigtext" data-slot="bigtext"></p>
+  </section>
+
+  <section class="card weather" aria-label="Weather">
+    <h2 data-text="city"></h2>
+    <p class="sub">Today, <span data-text="hi"></span> high, <span data-text="lo"></span> low</p>
+    <ul data-slot="weather"></ul>
+  </section>
+
+  <section class="card cal" aria-label="Calendar">
+    <div class="cal-top"><h2><i data-text="month"></i></h2><span data-text="year"></span></div>
+    <div data-slot="calendar"></div>
+  </section>
+
+  <nav class="shortcuts" aria-label="Shortcuts"><ul data-slot="bookmarks"></ul></nav>
+
+  <div class="mid">
+    <label class="card wiki" data-slot="wiki"></label>
+    <section class="card notes"><h2>Notes</h2><div data-slot="notes"></div></section>
+  </div>
+
+  <div class="right">
+    <section class="card todo"><h2>To <i>do</i></h2><ul data-slot="tasks"></ul></section>
+    <section class="card events"><h2>Coming <i>up</i></h2><ul data-slot="events" data-limit="6"></ul></section>
+    <section class="card matches"><h2>Football</h2><ul data-slot="matches"></ul></section>
+  </div>
+</main>
+</body>
+</html>
