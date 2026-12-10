@@ -1,4 +1,5 @@
-/* The nine round bookmarks. A click opens the site in this tab. */
+/* The nine round bookmarks. A click opens the site in a new tab; the pencil that shows
+   on hover, or a right click, changes the circle where it is. */
 const Bookmarks = (() => {
   const list = document.getElementById('bookmarks');
   let topSites = Store.get('topSites');
@@ -16,12 +17,40 @@ const Bookmarks = (() => {
     return `<span class="bm-icon"><b class="bm-letter">${Lib.esc([...b.name][0]?.toUpperCase() || '?')}</b></span>`;
   }
 
-  function draw() {
-    list.innerHTML = Sites.slots(topSites).map((b) => (b
-      ? `<li><a class="bm" href="${Lib.esc(b.url)}" title="${Lib.esc(b.name)}">${circle(b)}<span class="bm-label">${Lib.esc(b.name)}</span></a></li>`
-      : `<li><a class="bm is-empty" href="settings.html#bookmarks" title="Add a bookmark"><span class="bm-icon">${Icons.all.plus}</span><span class="bm-label">Add</span></a></li>`
-    )).join('');
+  let shown = []; // what the nine circles hold right now
+
+  function item(b, i) {
+    if (b?.url) {
+      return `<li data-i="${i}">
+        <a class="bm" href="${Lib.esc(b.url)}" target="_blank" rel="noopener" title="${Lib.esc(b.name)}">${circle(b)}<span class="bm-label">${Lib.esc(b.name)}</span></a>
+        <button class="bm-edit" type="button" data-edit title="Change" aria-label="Change ${Lib.esc(b.name)}">${Icons.all.pencil}</button>
+      </li>`;
+    }
+    // A circle emptied on purpose stays blank until the pointer is over it.
+    return `<li data-i="${i}">
+      <button class="bm is-empty${b ? ' is-blank' : ''}" type="button" data-edit title="Add a bookmark" aria-label="Add a bookmark"><span class="bm-icon">${Icons.all.plus}</span><span class="bm-label">Add</span></button>
+    </li>`;
   }
+
+  function draw() {
+    shown = Sites.slots(topSites);
+    list.innerHTML = shown.map(item).join('');
+  }
+
+  function edit(li) {
+    const i = Number(li.dataset.i);
+    Dialogs.editBookmark(i, shown[i]);
+  }
+
+  list.addEventListener('click', (e) => {
+    if (e.target.closest('[data-edit]')) edit(e.target.closest('li'));
+  });
+  list.addEventListener('contextmenu', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    e.preventDefault();
+    edit(li);
+  });
 
   async function render() {
     draw();

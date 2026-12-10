@@ -8,7 +8,7 @@ A way to jump to a Wikipedia article. Current as of questionnaire 15.
 
 - Type a topic and go straight to its article, with no results page in between.
 - Suggests article names in a dropdown while typing.
-- Enter opens the top suggestion.
+- Enter opens the top suggestion, in a new tab.
 - With no suggestion, nothing happens.
 - English Wikipedia.
 

@@ -4,12 +4,12 @@ A personal dashboard that opens with Mert's Thorium browser and in every new tab
 
 This README is the handover. If you're picking the project up cold, read it first.
 
-**Last updated:** 2026-12-10, after the first build.
+**Last updated:** 2026-12-10, after the first round of changes from using it.
 
 ## Where things stand
 
 - **It's built**, as a Thorium extension in [extension/](extension/) that replaces the new tab page.
-- **Mert hasn't tried it yet.** That's next.
+- **Mert has started using it** and asked for four changes, all made: bookmarks editable on the dashboard, a bookmark no longer hides other pages of its site, everything opens in a new tab, and bookmarks can be removed (and later allowed again in settings).
 - The design is [04, Bento](exhibition/designs/04.html), which won an exhibition of ten.
 - The [docs](#the-docs) are the spec, drawn from 15 questionnaires.
 
@@ -55,7 +55,7 @@ Plain HTML, CSS and JavaScript with no build step and no dependencies. Everythin
 
 `newtab.html` also opens straight from disk for a quick look, without most visited sites or site icons.
 
-Checked on 2026-12-10: each action once in headless Edge, and loading as an extension in Thorium 151 on a throwaway profile. Nobody has used it by hand, heard the bell in it, or left it running overnight.
+Checked on 2026-12-10: each action once in headless Edge, and loading as an extension in Thorium 151 on a throwaway profile. The bookmark and new-tab changes were checked the same day in headless Chromium, from a local server rather than as an extension.
 
 ## Choices Mert left to Claude
 
@@ -75,8 +75,8 @@ Mert asked for these to be intuitive and otherwise didn't mind. They can be chan
 
 ## Next steps
 
-1. **Mert installs it**, adds the bookmarks in settings and the laundry chart with the icon on the image.
-2. **Change what Mert doesn't like** after using it.
+1. **Mert reloads the extension** (the reload arrow on its card in `chrome://extensions`) to get the changes.
+2. **Change what Mert doesn't like** as it gets used.
 
 ## Screen size
 
@@ -129,12 +129,12 @@ Ten designs, each one HTML file in [exhibition/designs/](exhibition/designs/):
 
 | Branch | For |
 |---|---|
-| `main` | Still only the initial commits |
+| `main` | Merged from `development` |
 | `development` | Where finished work is merged |
 | `questionnaires` | The first ten questionnaires, merged into `development` |
 | `exhibition` | The design exhibition, merged into `development` |
 | `assets` | Mert's feedback rounds on Bento, merged into `development` |
-| `build` | Branched from `development`. Questionnaires 11 to 15 were done here, and the extension was built here |
+| `build` | Questionnaires 11 to 15, the extension, and the changes since. Merged into `development` |
 
 ## The questionnaires
 

@@ -28,6 +28,7 @@ const Icons = (() => {
     snow: line('<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 15h.01"/><path d="M8 19h.01"/><path d="M12 17h.01"/><path d="M12 21h.01"/><path d="M16 15h.01"/><path d="M16 19h.01"/>'),
     thunder: line('<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>'),
     settings: line('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+    pencil: line('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'),
     left: line('<path d="m15 18-6-6 6-6"/>'),
     right: line('<path d="m9 18 6-6-6-6"/>'),
   };
@@ -45,8 +46,12 @@ const Icons = (() => {
     shirt: { name: 'T-shirt', colour: '#1FA2B8' },
   };
 
+  /* The choices in a bookmark's icon menu. */
+  const options = ['<option value="auto">Usual icon</option>',
+    ...Object.entries(BRANDS).map(([key, brand]) => `<option value="${key}">${brand.name}</option>`)].join('');
+
   /* Fills every element that asks for an icon with data-icon="name". */
   const inject = (root) => root.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = all[el.dataset.icon]; });
 
-  return { all, BRANDS, inject };
+  return { all, BRANDS, options, inject };
 })();

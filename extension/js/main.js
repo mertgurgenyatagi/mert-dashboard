@@ -50,7 +50,7 @@
     if (key === 'notes') drawNotes();
     if (key === 'bigText') Picture.renderText();
     if (key === 'imageStamp') Picture.render();
-    if (key === 'bookmarks') Bookmarks.render();
+    if (key === 'bookmarks' || key === 'blocked') Bookmarks.render();
     if (key === 'weather') Weather.render();
   });
 

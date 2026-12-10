@@ -14,8 +14,12 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .slider { display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; align-items: center; gap: 12px; width: 100%; }
 output { text-align: right; color: var(--muted); }
 #bookmark-rows { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-#bookmark-rows li { display: grid; grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .8fr) auto; align-items: center; gap: 8px; }
+#bookmark-rows li { display: grid; grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .8fr) auto auto; align-items: center; gap: 8px; }
 #bookmark-rows span { color: var(--muted); font-weight: 700; }
+#bookmark-rows .btn { padding: 8px 12px; white-space: nowrap; }
+#hidden-sites { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+#hidden-sites li:has(button) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 12px; }
+#hidden-sites b, #hidden-sites span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 input.is-wrong { outline: 2px solid var(--danger); }
 .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .btn:disabled, select:disabled { opacity: .4; cursor: default; filter: none; }

@@ -3,6 +3,13 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+  // Opened in a tab of its own, so going back means closing it.
+  $('.back').addEventListener('click', (e) => {
+    if (history.length > 1) return;
+    e.preventDefault();
+    window.close();
+  });
+
   /* ---------- space and text size ---------- */
   const sliders = $$('[data-setting]');
   function drawSliders() {
@@ -26,15 +33,14 @@
 
   /* ---------- bookmarks ---------- */
   const rows = $('#bookmark-rows');
-  const icons = ['<option value="auto">Usual icon</option>',
-    ...Object.entries(Icons.BRANDS).map(([key, brand]) => `<option value="${key}">${brand.name}</option>`)].join('');
   rows.innerHTML = Array.from({ length: 9 }, (_, i) => `
     <li data-i="${i}">
       <span>${i + 1}</span>
       <input type="text" name="url" inputmode="url" spellcheck="false" autocomplete="off" aria-label="Address of bookmark ${i + 1}">
       <input type="text" name="name" autocomplete="off" aria-label="Name of bookmark ${i + 1}">
-      <select name="icon" aria-label="Icon of bookmark ${i + 1}">${icons}</select>
-      <button class="btn" type="button">Clear</button>
+      <select name="icon" aria-label="Icon of bookmark ${i + 1}">${Icons.options}</select>
+      <button class="btn" type="button" data-remove title="Leave this circle empty and hide the site">Remove</button>
+      <button class="btn" type="button" data-auto title="Fill this circle with a most visited site">Most visited</button>
     </li>`).join('');
 
   let topSites = Store.get('topSites');
@@ -42,53 +48,84 @@
     url: li.querySelector('[name="url"]'),
     name: li.querySelector('[name="name"]'),
     icon: li.querySelector('[name="icon"]'),
-    clear: li.querySelector('button'),
+    remove: li.querySelector('[data-remove]'),
+    auto: li.querySelector('[data-auto]'),
   });
 
   function drawBookmarks() {
     const saved = Store.get('bookmarks');
     const slots = Sites.slots(topSites);
     [...rows.children].forEach((li, i) => {
-      const { url, name, icon, clear } = fields(li);
-      const b = saved[i];
-      url.value = b?.url || '';
-      name.value = b?.name || '';
-      icon.value = b?.icon || 'auto';
-      url.placeholder = !b && slots[i] ? `Most visited: ${slots[i].url}` : 'Address';
-      name.placeholder = slots[i]?.name || 'Name';
-      icon.disabled = clear.disabled = !b;
+      const { url, name, icon, remove, auto } = fields(li);
+      const own = saved[i]?.url ? saved[i] : null;
+      const site = slots[i]?.url ? slots[i] : null;
+      url.value = own?.url || '';
+      name.value = own?.name || '';
+      icon.value = own?.icon || 'auto';
+      url.placeholder = saved[i]?.empty ? 'Left empty' : !own && site ? `Most visited: ${site.url}` : 'Address';
+      name.placeholder = site?.name || 'Name';
+      icon.disabled = !own;
+      remove.disabled = !site;
+      auto.disabled = !saved[i];
       url.classList.remove('is-wrong');
     });
   }
 
-  function put(i, bookmark) {
-    const saved = Store.get('bookmarks');
-    saved[i] = bookmark;
-    Store.set('bookmarks', saved);
+  function drawHidden() {
+    const blocked = Store.get('blocked');
+    $('#hidden-sites').innerHTML = blocked.length
+      ? blocked.map((b) => `
+        <li>
+          <b>${Lib.esc(b.name)}</b>
+          <span class="muted" title="${Lib.esc(b.url)}">${Lib.esc(b.url)}</span>
+          <button class="btn" type="button" data-url="${Lib.esc(b.url)}">Allow again</button>
+        </li>`).join('')
+      : '<li class="muted">Nothing hidden.</li>';
+  }
+
+  function drawAll() {
     drawBookmarks();
+    drawHidden();
   }
 
   rows.addEventListener('change', (e) => {
     const li = e.target.closest('li');
     const i = Number(li.dataset.i);
     const { url, name, icon } = fields(li);
-    const existing = Store.get('bookmarks')[i];
+    const saved = Store.get('bookmarks')[i];
     let address = url.value.trim();
     // Naming a most-visited circle keeps that site there under the new name.
-    if (!address && !existing && name.value.trim()) address = Sites.slots(topSites)[i]?.url || '';
+    if (!address && !saved && name.value.trim()) address = Sites.slots(topSites)[i]?.url || '';
     if (!address) {
-      if (existing) put(i, null);
+      if (saved?.url) {
+        Sites.put(i, null);
+        drawAll();
+      }
       return;
     }
     const full = Sites.normalise(address);
     url.classList.toggle('is-wrong', !full);
-    if (full) put(i, { url: full, name: name.value.trim(), icon: icon.value });
+    if (full) {
+      Sites.put(i, { url: full, name: name.value.trim(), icon: icon.value });
+      drawAll();
+    }
   });
   rows.addEventListener('click', (e) => {
-    if (e.target.matches('button')) put(Number(e.target.closest('li').dataset.i), null);
+    if (!e.target.matches('button')) return;
+    const i = Number(e.target.closest('li').dataset.i);
+    if (e.target.matches('[data-remove]')) Sites.remove(i, Sites.slots(topSites)[i]);
+    else Sites.put(i, null);
+    drawAll();
   });
-  drawBookmarks();
+  $('#hidden-sites').addEventListener('click', (e) => {
+    if (!e.target.matches('button')) return;
+    Sites.allow(e.target.dataset.url);
+    drawAll();
+  });
+  drawAll();
   Sites.mostVisited().then((sites) => { topSites = sites; drawBookmarks(); });
+  // The dashboard is usually open in the next tab, and bookmarks can be changed there too.
+  Store.onChange((key) => { if (key === 'bookmarks' || key === 'blocked') drawAll(); });
 
   /* ---------- what's shown ---------- */
   const PARTS = {

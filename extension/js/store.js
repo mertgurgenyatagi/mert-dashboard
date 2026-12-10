@@ -16,7 +16,8 @@ const Store = (() => {
       clearHour: 8,
       sound: true,
     },
-    bookmarks: Array(9).fill(null), // { url, name, icon }, or null to fill from most visited
+    bookmarks: Array(9).fill(null), // { url, name, icon }, { empty: true }, or null to fill from most visited
+    blocked: [],                    // { url, name }: removed, so never used to fill a circle
     events: [],                     // { id, name, short, date: 'YYYY-MM-DD', time: 'HH:MM' }
     tasks: [],                      // { id, text, done, created }
     notes: 'get stuff done today',

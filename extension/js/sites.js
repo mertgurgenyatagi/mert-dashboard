@@ -4,6 +4,14 @@ const Sites = (() => {
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
   };
 
+  /* One address, however it's written: http or https, with or without www or a closing slash. */
+  const key = (url) => {
+    try {
+      const u = new URL(url);
+      return u.host.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + u.search + u.hash;
+    } catch { return url; }
+  };
+
   /* Which sites the page has its own logo for. */
   const LOGOS = [
     ['music', (url) => url.includes('FihK4RSExwrGa77s1UPqwT')], // the track plan
@@ -55,22 +63,51 @@ const Sites = (() => {
     });
   }
 
-  /* Nine slots: the ones set by hand stay where they are, the rest fill with most visited. */
+  /* The nine circles. Each is set by hand, left empty, or (when nothing is saved for it)
+     filled from the most visited sites. A slot comes back as the site it shows,
+     { empty: true }, or null when there is no site left to fill it with. */
   function slots(topSites) {
     const set = Store.get('bookmarks');
-    const taken = new Set(set.filter(Boolean).map((b) => host(b.url)));
+    // Only the very same address is skipped: a bookmark to one page of a site leaves the rest of it.
+    const skip = new Set([...set.filter((b) => b?.url), ...Store.get('blocked')].map((b) => key(b.url)));
+    const sites = new Set();
     const spare = topSites.filter((s) => {
       const h = host(s.url);
-      if (!h || !/^https?:/.test(s.url) || taken.has(h)) return false;
-      taken.add(h);
+      if (!h || !/^https?:/.test(s.url) || skip.has(key(s.url)) || sites.has(h)) return false;
+      sites.add(h);
       return true;
     });
     return Array.from({ length: 9 }, (_, i) => {
+      if (set[i]?.empty) return { empty: true };
       if (set[i]) return { ...set[i], name: set[i].name || nameFor(set[i].url), auto: false };
       const s = spare.shift();
       return s ? { url: s.url, name: nameFor(s.url, s.title), auto: true } : null;
     });
   }
 
-  return { logoFor, nameFor, normalise, mostVisited, slots };
+  /* Takes an address off the hidden list. */
+  function allow(url) {
+    const blocked = Store.get('blocked');
+    const rest = blocked.filter((b) => key(b.url) !== key(url));
+    if (rest.length !== blocked.length) Store.set('blocked', rest);
+  }
+
+  /* value: { url, name, icon }, { empty: true }, or null to fill from most visited. */
+  function put(i, value) {
+    const saved = Store.get('bookmarks');
+    saved[i] = value;
+    Store.set('bookmarks', saved);
+    if (value?.url) allow(value.url); // added by hand, so evidently wanted
+  }
+
+  /* Empties circle i and hides the address it showed, so it doesn't come back somewhere else. */
+  function remove(i, shown) {
+    if (shown?.url) {
+      allow(shown.url); // so it's never listed twice
+      Store.set('blocked', [...Store.get('blocked'), { url: shown.url, name: shown.name }]);
+    }
+    put(i, { empty: true });
+  }
+
+  return { logoFor, nameFor, normalise, mostVisited, slots, put, remove, allow };
 })();

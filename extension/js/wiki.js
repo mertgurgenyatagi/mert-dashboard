@@ -44,7 +44,16 @@ const Wiki = (() => {
     } catch { /* offline: no suggestions */ }
   }
 
-  const go = (article) => { if (article) location.href = article.link; };
+  function go(article) {
+    if (!article) return;
+    window.open(article.link, '_blank', 'noopener');
+    // This tab stays on the dashboard, so leave the box empty for next time.
+    clearTimeout(wait);
+    input.value = '';
+    found = [];
+    foundFor = '';
+    draw();
+  }
 
   input.addEventListener('input', () => {
     clearTimeout(wait);

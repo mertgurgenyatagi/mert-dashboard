@@ -1,4 +1,4 @@
-/* The two small windows the page has: the event editor and "are you sure". */
+/* The small windows the page has: the event and bookmark editors, and "are you sure". */
 const Dialogs = (() => {
   function open(html) {
     const dialog = document.createElement('dialog');
@@ -89,5 +89,57 @@ const Dialogs = (() => {
     });
   }
 
-  return { confirm, editEvent };
+  /* shown is what circle i holds now, as Sites.slots() gives it. */
+  function editBookmark(i, shown) {
+    const saved = Store.get('bookmarks')[i];
+    const own = saved?.url ? saved : null;
+    const site = shown?.url ? shown : null;
+
+    const dialog = open(`
+      <form class="dlg" novalidate>
+        <h3>${site ? 'Edit bookmark' : 'New bookmark'}</h3>
+        <label class="field">Address<input name="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="youtube.com" value="${Lib.esc(site?.url || '')}" autofocus></label>
+        <div class="fields">
+          <label class="field">Name<input name="name" autocomplete="off" placeholder="${Lib.esc(site?.name || 'Filled in for you')}" value="${Lib.esc(own?.name || '')}"></label>
+          <label class="field">Icon<select name="icon">${Icons.options}</select></label>
+        </div>
+        ${site ? '<p class="hint">Remove leaves this circle empty and hides the site. Settings can bring it back.</p>' : ''}
+        ${saved ? '<button type="button" class="dlg-link" data-auto>Fill with a most visited site</button>' : ''}
+        <p class="error" role="alert" hidden></p>
+        <div class="dlg-actions">
+          ${site ? '<button type="button" class="btn" data-delete>Remove</button>' : ''}
+          <button type="button" class="btn" data-cancel>Cancel</button>
+          <button class="btn primary">Save</button>
+        </div>
+      </form>`);
+
+    const form = dialog.querySelector('form');
+    const { url, name, icon } = form.elements;
+    const error = form.querySelector('.error');
+    icon.value = own?.icon || 'auto';
+
+    const done = () => { dialog.close(); Bookmarks.render(); };
+    url.addEventListener('input', () => {
+      const full = Sites.normalise(url.value);
+      name.placeholder = full ? Sites.nameFor(full) : 'Filled in for you';
+    });
+    form.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+    form.querySelector('[data-delete]')?.addEventListener('click', () => { Sites.remove(i, site); done(); });
+    form.querySelector('[data-auto]')?.addEventListener('click', () => { Sites.put(i, null); done(); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const full = Sites.normalise(url.value);
+      if (!full) {
+        error.textContent = 'Give it a web address, such as youtube.com.';
+        error.hidden = false;
+        url.focus();
+        return;
+      }
+      Sites.put(i, { url: full, name: name.value.trim(), icon: icon.value });
+      done();
+    });
+  }
+
+  return { confirm, editEvent, editBookmark };
 })();

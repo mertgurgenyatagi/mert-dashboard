@@ -46,7 +46,8 @@ html, body { height: 100%; overflow: hidden; }
 /* ---------- bookmarks ---------- */
 .shortcuts { display: grid; place-items: center; min-width: 0; min-height: 0; }
 .shortcuts ul { display: grid; grid-template-columns: repeat(3, minmax(0, 96px)); justify-content: center; width: 100%; gap: 3vh 12px; }
-.bm { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.shortcuts li { position: relative; min-width: 0; }
+.bm { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .bm-icon { display: grid; place-items: center; width: min(9.4vh, 82px, 100%); aspect-ratio: 1; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); transition: transform .2s cubic-bezier(.3, 1.6, .6, 1); }
 .bm-icon svg { width: 42%; height: 42%; }
 .bm-icon img { width: 44%; height: 44%; object-fit: contain; border-radius: 4px; }
@@ -56,6 +57,10 @@ html, body { height: 100%; overflow: hidden; }
 .bm.is-empty .bm-icon { background: none; box-shadow: none; border: 2px dashed var(--line); color: var(--muted); }
 .bm.is-empty .bm-icon svg { width: 34%; height: 34%; }
 .bm.is-empty .bm-label { opacity: .7; }
+.bm.is-blank { opacity: 0; transition: opacity .15s; }
+li:hover > .bm.is-blank, .bm.is-blank:focus-visible { opacity: 1; }
+.bm-edit { position: absolute; z-index: 1; top: -6px; right: 4px; width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: var(--ink); color: var(--panel); box-shadow: var(--shadow); opacity: 0; transition: opacity .15s; }
+.shortcuts li:hover .bm-edit, .bm-edit:focus-visible { opacity: 1; }
 
 /* ---------- wikipedia ---------- */
 .mid { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
@@ -189,15 +194,17 @@ html, body { height: 100%; overflow: hidden; }
 .cal-ev:hover .cal-x, .cal-x:focus-visible { opacity: 1; pointer-events: auto; }
 .cal-day.is-today .cal-x { background: #17171A; color: #fff; }
 
-/* ---------- dialogs: adding and editing events, "are you sure" ---------- */
+/* ---------- dialogs: editing events and bookmarks, "are you sure" ---------- */
 dialog { width: min(400px, 92vw); padding: 0; border: 0; border-radius: 28px; background: var(--panel); color: var(--ink); box-shadow: 0 40px 70px -24px rgba(0, 0, 0, .5); }
 dialog::backdrop { background: rgba(12, 12, 16, .45); }
 .dlg { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
 .dlg h3 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.field input { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--row); color: var(--ink); font-size: 16px; font-weight: 500; }
+.field input, .field select { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--row); color: var(--ink); font-size: 16px; font-weight: 500; }
 .fields { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
 .hint { font-size: 13px; font-weight: 500; color: var(--muted); }
+.dlg-link { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--accent); }
+.dlg-link:hover { text-decoration: underline; }
 .error { color: var(--danger); font-weight: 700; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .dlg-actions [data-delete] { margin-right: auto; color: var(--danger); }
