@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard questionnaire</title>
+<meta name="claude:search" content="A ten-question form for working out what a personal browser start page should be. You type an answer under each question and copy them all to the clipboard. A coloured side panel shows a large round number and which questions are answered.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: a fixed colour panel carries the round number; ten writing sheets scroll beside it. */
+:root {
+  --ground: #edf0f7;
+  --sheet: #ffffff;
+  --ink: #161a2e;
+  --soft: #626984;
+  --line: #d6dbea;
+  --field: #2c3bbf;        /* panel colour, replaced per round by the script */
+  --spark: #ffd45c;        /* numeral colour, replaced per round */
+  --lift: #a9b4ff;         /* accent on dark ground, replaced per round */
+  --accent: var(--field);
+  --on-accent: #ffffff;
+  --shadow: 0 18px 40px -22px rgba(22, 26, 46, .35);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Newsreader", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #11131c;
+    --sheet: #1a1d2a;
+    --ink: #e9ebf5;
+    --soft: #9aa0ba;
+    --line: #2c3043;
+    --accent: var(--lift);
+    --on-accent: #11131c;
+    --shadow: 0 18px 40px -22px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #11131c;
+  --sheet: #1a1d2a;
+  --ink: #e9ebf5;
+  --soft: #9aa0ba;
+  --line: #2c3043;
+  --accent: var(--lift);
+  --on-accent: #11131c;
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--display);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(280px, 38%) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Panel */
+.panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--field);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 3.5vw, 52px);
+  overflow: hidden;
+}
+.panel h1 {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-weight: 600;
+  font-stretch: 85%;
+  letter-spacing: -.01em;
+}
+.numeral {
+  color: var(--spark);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: min(34vw, 62vh);
+  line-height: .78;
+  letter-spacing: -.05em;
+  font-variant-numeric: lining-nums;
+  user-select: none;
+}
+.numeral.long { font-size: min(23vw, 48vh); }
+.progress { display: grid; gap: 12px; }
+.pips {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  max-width: 420px;
+}
+.pip {
+  height: 34px;
+  border: 2px solid rgba(255, 255, 255, .45);
+  border-radius: 99px;
+  background: transparent;
+  transition: background-color .2s, border-color .2s;
+}
+.pip:hover { border-color: #fff; }
+.pip.done { background: var(--spark); border-color: var(--spark); }
+.panel :focus-visible { outline-color: #fff; }
+.count { font-size: 1rem; font-variant-numeric: tabular-nums; opacity: .9; }
+
+/* Questions */
+main {
+  padding: clamp(20px, 5vw, 72px);
+  max-width: 820px;
+  width: 100%;
+}
+ol { list-style: none; display: grid; gap: 22px; }
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 6px 22px 6px 6px;
+  padding: clamp(18px, 2.6vw, 30px);
+  scroll-margin: 24px;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sheet:focus-within { border-color: var(--accent); box-shadow: var(--shadow); }
+.num {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.sheet.done .num { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sheet label {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.012em;
+  align-self: center;
+  text-wrap: balance;
+}
+textarea {
+  grid-column: 2;
+  width: 100%;
+  min-height: 3.4em;
+  resize: vertical;
+  field-sizing: content;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.22rem;
+  line-height: 1.55;
+  padding: 2px 0 8px;
+  caret-color: var(--accent);
+}
+textarea:focus { outline: none; border-bottom-color: var(--accent); }
+textarea::placeholder { color: var(--soft); font-style: italic; opacity: .75; }
+
+/* End */
+.end { margin-top: 34px; display: grid; gap: 14px; }
+.copy {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 6px 22px 6px 6px;
+  padding: 20px 28px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  transition: transform .12s, filter .2s;
+}
+.copy:hover { filter: brightness(1.12); }
+.copy:active { transform: translateY(2px); }
+.status { min-height: 1.4em; text-align: center; color: var(--soft); }
+#manual { border: 2px solid var(--line); border-radius: 6px; padding: 12px; min-height: 12em; font-size: 1rem; }
+#manual[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; height: auto; }
+  .numeral, .numeral.long { font-size: 11rem; }
+  .pip { height: 22px; }
+  main { padding: 20px 16px 48px; }
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  textarea { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="panel">
+    <h1>Questionnaire</h1>
+    <div class="numeral" id="numeral" aria-label="Round"></div>
+    <div class="progress">
+      <nav class="pips" id="pips" aria-label="Jump to a question"></nav>
+      <p class="count" id="count"></p>
+    </div>
+  </aside>
+
+  <main>
+    <ol id="list"></ol>
+    <div class="end">
+      <button class="copy" id="copy" type="button">Copy answers to clipboard</button>
+      <p class="status" id="status" role="status"></p>
+      <textarea id="manual" readonly hidden aria-label="Your answers, ready to copy"></textarea>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- The only part that changes between rounds ---------- */
+const ROUND = 10;
+const QUESTIONS = [
+  "If matches don't go on the calendar or the list, where should they go?",
+  "How many matches do you want to see at once?",
+  "Should clicking an upcoming match search for it on Google too?",
+  "If Fenerbahçe matches can't be filled in for free, are United's alone enough?",
+  "Should each week on your calendar start on Monday?",
+  "Should clicking the image let you swap it for another one?",
+  "What would help you tell your two Gmail shortcuts apart?",
+  "Which language do you read Wikipedia in?",
+  "Will you use this page on more than one computer?",
+  "What do you want on the page that I never asked about?"
+];
+/* --------------------------------------------------------------- */
+
+/* One colour set per round, cycling. [panel, numeral, accent on dark] */
+const PALETTES = [
+  ["#2c3bbf", "#ffd45c", "#a9b4ff"],
+  ["#0d6259", "#ffbfa3", "#6fd6c6"],
+  ["#6b2a72", "#c6f26b", "#e3a3ea"],
+  ["#a81e55", "#ffe27a", "#ff9dbd"],
+  ["#0a5584", "#a8f0c6", "#82ccf5"],
+  ["#3d3a45", "#ff9f6e", "#c9c2da"]
+];
+
+const $ = (id) => document.getElementById(id);
+const [field, spark, lift] = PALETTES[(ROUND - 1) % PALETTES.length];
+const root = document.documentElement.style;
+root.setProperty("--field", field);
+root.setProperty("--spark", spark);
+root.setProperty("--lift", lift);
+
+$("numeral").textContent = ROUND;
+$("numeral").classList.toggle("long", ROUND > 9);
+
+/* Drafts are stored by question text, so rewriting a round never puts an old answer under a new question. */
+const KEY = "dashboard-answers-" + ROUND;
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+const boxes = QUESTIONS.map((question, i) => {
+  const li = document.createElement("li");
+  li.className = "sheet";
+  li.id = "q" + (i + 1);
+
+  const num = document.createElement("span");
+  num.className = "num";
+  num.setAttribute("aria-hidden", "true");
+  num.textContent = i + 1;
+
+  const label = document.createElement("label");
+  label.htmlFor = "a" + (i + 1);
+  label.textContent = question;
+
+  const box = document.createElement("textarea");
+  box.id = "a" + (i + 1);
+  box.rows = 2;
+  box.placeholder = "Type here";
+  box.value = saved[question] || "";
+
+  li.append(num, label, box);
+  $("list").append(li);
+
+  const pip = document.createElement("button");
+  pip.type = "button";
+  pip.className = "pip";
+  pip.setAttribute("aria-label", "Question " + (i + 1));
+  pip.title = question;
+  pip.addEventListener("click", () => {
+    li.scrollIntoView({ block: "center" });
+    box.focus({ preventScroll: true });
+  });
+  $("pips").append(pip);
+
+  box.addEventListener("input", update);
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      const next = boxes[i + 1];
+      (next || $("copy")).focus();
+    }
+  });
+  return box;
+});
+
+function update() {
+  let answered = 0;
+  boxes.forEach((box, i) => {
+    const done = box.value.trim() !== "";
+    if (done) answered++;
+    box.parentElement.classList.toggle("done", done);
+    $("pips").children[i].classList.toggle("done", done);
+  });
+  $("count").textContent = answered + " of " + boxes.length + " answered";
+  $("status").textContent = "";
+  const draft = Object.fromEntries(QUESTIONS.map((question, i) => [question, boxes[i].value]));
+  try { localStorage.setItem(KEY, JSON.stringify(draft)); } catch (e) {}
+}
+
+function compile() {
+  const parts = QUESTIONS.map((question, i) =>
+    "## " + (i + 1) + ". " + question + "\n\n" + (boxes[i].value.trim() || "(no answer)"));
+  return "# Questionnaire " + ROUND + "\n\n" + parts.join("\n\n") + "\n";
+}
+
+$("copy").addEventListener("click", async () => {
+  const text = compile();
+  const blank = boxes.filter((b) => !b.value.trim()).length;
+  const note = blank ? " " + blank + (blank === 1 ? " question is" : " questions are") + " still blank." : "";
+  try {
+    await navigator.clipboard.writeText(text);
+    $("manual").hidden = true;
+    $("status").textContent = "Copied. Paste it into the chat." + note;
+  } catch (e) {
+    $("manual").hidden = false;
+    $("manual").value = text;
+    $("manual").select();
+    $("status").textContent = "The browser blocked copying. Press Ctrl+C to copy the selected text.";
+  }
+});
+
+update();
+</script>
+</body>
+</html>
