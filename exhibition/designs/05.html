@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>05 · Swiss</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/dash.js"></script>
+<style>
+:root {
+  --bg: #EDEDEA;
+  --card: #FFFFFF;
+  --ink: #0D0D0D;
+  --muted: #6B6B68;
+  --line: #E6E6E2;
+  --klein: #1F35FF;
+  --gh: #fff;
+  --r: 22px;
+  --sh: 0 1px 2px rgba(0,0,0,.05), 0 16px 36px -18px rgba(0,0,0,.25);
+}
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.4 Archivo, system-ui, sans-serif; }
+.page {
+  height: 100vh; padding: 36px 52px;
+  display: grid; gap: 20px;
+  grid-template-columns: 1.22fr .62fr 1.4fr;
+  grid-template-rows: 1fr 1.12fr;
+}
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); position: relative; }
+.tag { display: flex; gap: 10px; align-items: baseline; font-size: 13px; font-weight: 600; }
+.tag i { font-style: normal; color: var(--klein); font-variant-numeric: tabular-nums; }
+.title { font-weight: 800; font-stretch: 118%; letter-spacing: -.035em; }
+
+/* image: photo above, statement below */
+.hero { display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+.hero [data-slot="photo"] { border-radius: var(--r) var(--r) 0 0; }
+.img-change { color: var(--ink); background: #fff; border-radius: 50%; }
+.bigtext { padding: 18px 26px 22px; font-size: 38px; font-weight: 800; font-stretch: 112%; line-height: 1; letter-spacing: -.04em; }
+
+/* weather */
+.weather { padding: 22px 24px; display: flex; flex-direction: column; }
+.weather ul { flex: 1; display: flex; flex-direction: column; justify-content: space-between; margin-top: 14px; }
+.wx { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: end; }
+.wx + .wx { border-top: 1px solid var(--line); padding-top: 10px; }
+.wx-time { font-size: 13px; font-weight: 700; }
+.wx-desc { grid-row: 2; font-size: 13px; color: var(--muted); }
+.wx-temp { grid-column: 2; grid-row: 1 / 3; font-size: 54px; line-height: .9; font-weight: 300; font-stretch: 112%; letter-spacing: -.05em; }
+.wx:first-child .wx-temp { color: var(--klein); }
+.wx-icon, .wx-rain { display: none; }
+
+/* calendar */
+.cal { padding: 22px 26px 16px; display: flex; flex-direction: column; }
+.cal-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.cal-top h2 { font-size: 34px; line-height: 1; }
+.cal [data-slot="calendar"] { flex: 1; display: flex; flex-direction: column; }
+.cal-head { border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.cal-dow { font-size: 12px; font-weight: 700; padding-left: 10px; }
+.cal-dow.is-weekend { color: var(--muted); }
+.cal-grid { flex: 1; grid-template-rows: repeat(5, 1fr); }
+.cal-day { padding: 6px 4px 0; }
+.cal-grid > .cal-day:nth-child(n+8) { border-top: 1px solid var(--line); }
+.cal-day .n { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 10px; padding: 0 6px; font-size: 20px; font-weight: 700; font-stretch: 110%; letter-spacing: -.03em; }
+.cal-day.is-past .n { color: #BDBDB8; }
+.cal-day.has-event .n { color: var(--klein); }
+.cal-day.is-past.has-event .n { color: #A9B0F5; }
+.cal-day.has-event::after { content: ""; position: absolute; left: 10px; bottom: 6px; width: 22px; height: 3px; background: var(--klein); border-radius: 2px; }
+.cal-day.is-past.has-event::after { background: #C9CEFA; }
+.cal-grid .cal-day.is-today .n { background: var(--klein); color: #fff; }
+.cal-mon { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+.cal-ev { display: none; }
+
+/* shortcuts */
+.shortcuts { display: grid; place-items: center; }
+.shortcuts ul { display: grid; grid-template-columns: repeat(3, 108px); gap: 20px 54px; }
+.bm { gap: 10px; }
+.bm-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--ink); color: #fff; padding: 25px; box-shadow: 0 14px 26px -14px rgba(0,0,0,.6); transition: background .2s, color .2s; }
+.bm:hover .bm-icon { background: #fff; color: var(--brand); }
+.bm:hover .bm-icon { --gh: #0D0D0D; }
+.bm-label { font-size: 13px; font-weight: 600; }
+
+/* middle */
+.mid { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.wiki { height: 64px; padding: 0 20px; gap: 12px; }
+.wiki-w { width: 22px; height: 22px; }
+.wiki-input { font-size: 16px; font-weight: 600; }
+.wiki-input::placeholder { color: var(--muted); font-weight: 500; }
+.wiki-kbd { font: 700 12px Archivo; color: #fff; background: var(--ink); border-radius: 6px; padding: 3px 8px; }
+.notes { flex: 1; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.notes [data-slot="notes"] { flex: 1; }
+.notes-area { font: 400 16px/1.65 Archivo; }
+
+/* right */
+.right { display: grid; grid-template-columns: .9fr 1.14fr; grid-template-rows: 1fr auto; gap: 20px; min-height: 0; }
+.todo { grid-row: 1 / 3; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+.todo h2, .events h2, .matches h2 { font-size: 26px; line-height: 1; }
+.tasks { counter-reset: t; }
+.task { gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 600; }
+.tick { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 6px; padding: 2px; color: #fff; }
+.task.is-done .tick { background: var(--klein); border-color: var(--klein); }
+.task.is-done .tick svg { stroke-width: 3; }
+.task.is-done .task-text { color: #B5B5B0; }
+.task-add { border-bottom: 0; color: var(--muted); }
+.task-add .tick { border: 0; color: var(--muted); }
+.task-input::placeholder { color: var(--muted); font-weight: 500; }
+.x { color: var(--muted); }
+
+.events { padding: 20px 24px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+.ev { gap: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+.ev-date { display: flex; gap: 6px; align-items: baseline; width: 70px; }
+.ev-d { font-size: 20px; font-weight: 800; font-stretch: 112%; letter-spacing: -.03em; order: -1; }
+.ev-dow { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ev-m { display: none; }
+.ev-name { font-size: 15px; font-weight: 600; }
+.ev-rel { font-size: 13px; color: var(--muted); }
+.ev.is-today .ev-d, .ev.is-today .ev-rel { color: var(--klein); }
+
+.matches { padding: 16px 24px 12px; }
+.matches h2 { margin-bottom: 6px; }
+.m { grid-template-columns: 78px 1fr 56px 1fr; gap: 10px; padding: 4px 0; font-size: 15px; font-weight: 600; }
+.m-when { font-size: 13px; color: var(--muted); font-weight: 500; }
+.m-rel { display: none; }
+.m-home { justify-content: flex-end; }
+.m-mid { text-align: center; font-size: 17px; font-weight: 800; font-stretch: 112%; }
+.m.is-played .m-mid { color: var(--klein); }
+.m-time { font-size: 14px; font-weight: 600; color: var(--muted); font-stretch: 100%; }
+.m-dash { margin: 0 3px; }
+.m-comp { display: none; }
+.m:hover .m-team { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="card hero" aria-label="Image">
+    <div data-slot="photo"></div>
+    <p class="bigtext" data-slot="bigtext"></p>
+  </section>
+
+  <section class="card weather" aria-label="Weather">
+    <div class="tag"><i>01</i><span><span data-text="city"></span> today</span></div>
+    <ul data-slot="weather"></ul>
+  </section>
+
+  <section class="card cal" aria-label="Calendar">
+    <div class="cal-top"><h2 class="title" data-text="month"></h2><div class="tag"><i>02</i><span data-text="year"></span></div></div>
+    <div data-slot="calendar"></div>
+  </section>
+
+  <nav class="shortcuts" aria-label="Shortcuts"><ul data-slot="bookmarks"></ul></nav>
+
+  <div class="mid">
+    <label class="card wiki" data-slot="wiki"></label>
+    <section class="card notes"><div class="tag"><i>03</i><span>Notes</span></div><div data-slot="notes"></div></section>
+  </div>
+
+  <div class="right">
+    <section class="card todo"><h2 class="title">To do</h2><ul data-slot="tasks"></ul></section>
+    <section class="card events"><h2 class="title">Coming up</h2><ul data-slot="events" data-limit="6"></ul></section>
+    <section class="card matches"><h2 class="title">Football</h2><ul data-slot="matches"></ul></section>
+  </div>
+</main>
+</body>
+</html>

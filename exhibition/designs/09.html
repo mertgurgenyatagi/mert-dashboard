@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>09 · Graphite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<script src="../shared/dash.js"></script>
+<style>
+:root {
+  --bg: #0A0B0E;
+  --card: #131418;
+  --tile: #1A1C21;
+  --tile-2: #22252C;
+  --edge: #24262D;
+  --ink: #EDEEF2;
+  --muted: #8B909C;
+  --faint: #4F5460;
+  --blue: #5B7CFF;
+  --blue-t: rgba(91,124,255,.16);
+  --gh: #EDEEF2;
+  --r: 20px;
+  --sh: 0 1px 0 rgba(255,255,255,.03) inset, 0 24px 48px -24px rgba(0,0,0,.9), 0 6px 14px -6px rgba(0,0,0,.6);
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.4 Geist, system-ui, sans-serif; }
+.page {
+  height: 100vh; padding: 36px 52px;
+  display: grid; gap: 16px;
+  grid-template-columns: 1.24fr .62fr 1.4fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r); box-shadow: var(--sh); position: relative; }
+.hd { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--muted); }
+.hd b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.badge { font: 500 12px var(--mono); color: var(--muted); background: var(--tile); border: 1px solid var(--edge); border-radius: 6px; padding: 1px 7px; }
+
+/* image */
+.hero { overflow: hidden; }
+.hero [data-slot="photo"] { position: absolute; inset: 0; border-radius: inherit; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, transparent 45%, rgba(8,9,12,.85)); }
+.img-change { color: var(--ink); background: rgba(19,20,24,.7); border: 1px solid var(--edge); border-radius: 10px; backdrop-filter: blur(8px); }
+.bigtext { position: absolute; z-index: 2; left: 28px; right: 28px; bottom: 24px; font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -.035em; color: #fff; }
+
+/* weather with a temperature line */
+.weather { padding: 20px 20px 18px; display: flex; flex-direction: column; }
+.chart { position: relative; flex: 1; margin-top: 10px; }
+.chart svg.line { position: absolute; left: 0; right: 0; top: 56px; bottom: 58px; width: 100%; height: calc(100% - 114px); overflow: visible; }
+.chart ul { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.wx { position: relative; display: flex; flex-direction: column; align-items: center; }
+.wx-icon { width: 22px; height: 22px; color: var(--muted); margin-top: 2px; }
+.wx-temp { position: absolute; left: 50%; transform: translate(-50%, -100%); top: calc(56px + (1 - var(--y)) * (100% - 114px) - 10px); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.wx::after { content: ""; position: absolute; left: 50%; top: calc(56px + (1 - var(--y)) * (100% - 114px)); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--card); border: 2px solid var(--blue); }
+.wx-time { position: absolute; bottom: 22px; font: 500 12px var(--mono); color: var(--muted); }
+.wx-desc { position: absolute; bottom: 0; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.wx-rain { display: none; }
+
+/* calendar: tiles */
+.cal { padding: 18px 20px 18px; display: flex; flex-direction: column; }
+.cal .hd { margin-bottom: 10px; }
+.cal .hd b { font-size: 20px; letter-spacing: -.02em; }
+.cal [data-slot="calendar"] { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cal-head { padding-bottom: 6px; gap: 6px; }
+.cal-dow { font: 500 11.5px var(--mono); color: var(--muted); padding-left: 8px; }
+.cal-grid { flex: 1; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cal-day { background: var(--tile); border-radius: 10px; padding: 6px 8px; overflow: hidden; border: 1px solid transparent; }
+.cal-day .n { font: 500 13px var(--mono); }
+.cal-day.is-weekend .n { color: var(--muted); }
+.cal-day.is-past { opacity: .38; }
+.cal-day.has-event { background: var(--blue-t); border-color: rgba(91,124,255,.28); }
+.cal-ev { font-size: 11.5px; font-weight: 500; color: #C3CEFF; margin-top: 2px; }
+.cal-day.is-today { background: var(--blue); border-color: var(--blue); box-shadow: 0 10px 20px -10px rgba(91,124,255,.9); }
+.cal-day.is-today .n, .cal-day.is-today .cal-ev { color: #fff; }
+.cal-mon { font: 500 11px var(--mono); color: var(--blue); margin-left: 4px; }
+
+/* shortcuts */
+.shortcuts { display: grid; place-items: center; }
+.shortcuts ul { display: grid; grid-template-columns: repeat(3, 108px); gap: 18px 54px; }
+.bm { gap: 10px; }
+.bm-icon { width: 78px; height: 78px; border-radius: 50%; background: var(--card); border: 1px solid var(--edge); color: var(--brand); padding: 24px; box-shadow: var(--sh); transition: border-color .15s, background .15s; }
+.bm:hover .bm-icon { border-color: #3A3E48; background: var(--tile); }
+.bm-label { font: 500 12px var(--mono); color: var(--muted); }
+
+/* middle */
+.mid { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.wiki { height: 56px; padding: 0 16px; gap: 12px; border-radius: 14px; }
+.wiki-w { width: 20px; height: 20px; color: var(--muted); }
+.wiki-input { font-size: 15px; }
+.wiki-input::placeholder { color: var(--muted); }
+.wiki-kbd { font: 500 12px var(--mono); color: var(--muted); background: var(--tile); border: 1px solid var(--edge); border-radius: 6px; padding: 1px 7px; }
+.notes { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.notes [data-slot="notes"] { flex: 1; }
+.notes-area { font: 400 13.5px/1.8 var(--mono); color: #D5D8E0; }
+
+/* right */
+.right { display: grid; grid-template-columns: .9fr 1.14fr; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
+.todo { grid-row: 1 / 3; padding: 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.tasks { display: flex; flex-direction: column; gap: 2px; }
+.task { gap: 12px; padding: 9px 10px; margin: 0 -2px; border-radius: 10px; font-size: 15.5px; font-weight: 500; }
+.task:hover { background: var(--tile); }
+.tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #4A4F5B; padding: 3px; color: #fff; }
+.task.is-done .tick { background: var(--blue); border-color: var(--blue); }
+.task.is-done .tick svg { stroke-width: 3.2; }
+.task.is-done .task-text { color: var(--faint); }
+.task-add { color: var(--muted); }
+.task-add .tick { border: 1.5px dashed #4A4F5B; padding: 3px; }
+.task-input::placeholder { color: var(--muted); }
+.x { color: var(--muted); }
+
+.events { padding: 18px 18px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
+.ev { gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--edge); }
+.ev-date { display: flex; gap: 6px; width: 64px; font: 500 12.5px var(--mono); }
+.ev-dow { color: var(--muted); }
+.ev-m { display: none; }
+.ev-name { font-size: 14.5px; font-weight: 500; }
+.ev-rel { font: 400 12px var(--mono); color: var(--muted); }
+.ev.is-today .ev-date, .ev.is-today .ev-rel { color: var(--blue); }
+
+.matches { padding: 16px 18px 10px; }
+.matches .hd { margin-bottom: 6px; }
+.m { grid-template-columns: 78px 1fr 54px 1fr; gap: 10px; padding: 4px 0; font-size: 14px; font-weight: 500; }
+.m-when { font: 400 12px var(--mono); color: var(--muted); }
+.m-rel { display: none; }
+.m-home { justify-content: flex-end; }
+.m-mid { text-align: center; font: 600 13px var(--mono); background: var(--tile); border: 1px solid var(--edge); border-radius: 6px; padding: 3px 0; }
+.m.is-played .m-mid { background: var(--blue); border-color: var(--blue); color: #fff; }
+.m-time { color: var(--muted); font-weight: 500; }
+.m-dash { margin: 0 2px; }
+.m-comp { display: none; }
+.m:hover .m-team { color: #fff; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="card hero" aria-label="Image">
+    <div data-slot="photo"></div>
+    <p class="bigtext" data-slot="bigtext"></p>
+  </section>
+
+  <section class="card weather" aria-label="Weather">
+    <div class="hd"><b data-text="city"></b><span class="badge"><span data-text="hi"></span> / <span data-text="lo"></span></span></div>
+    <div class="chart" id="chart">
+      <svg class="line" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B7CFF" stop-opacity=".28"/><stop offset="1" stop-color="#5B7CFF" stop-opacity="0"/></linearGradient></defs>
+        <path id="area" fill="url(#fade)"/>
+        <path id="line" fill="none" stroke="#5B7CFF" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <ul data-slot="weather"></ul>
+    </div>
+  </section>
+
+  <section class="card cal" aria-label="Calendar">
+    <div class="hd"><b data-text="month"></b><span class="badge" data-text="year"></span></div>
+    <div data-slot="calendar"></div>
+  </section>
+
+  <nav class="shortcuts" aria-label="Shortcuts"><ul data-slot="bookmarks"></ul></nav>
+
+  <div class="mid">
+    <label class="card wiki" data-slot="wiki" data-placeholder="Wikipedia"></label>
+    <section class="card notes"><div class="hd"><b>Notes</b></div><div data-slot="notes"></div></section>
+  </div>
+
+  <div class="right">
+    <section class="card todo"><div class="hd"><b>To do</b><span class="badge">2 open</span></div><ul data-slot="tasks"></ul></section>
+    <section class="card events"><div class="hd"><b>Coming up</b><span class="badge">30 days</span></div><ul data-slot="events" data-limit="6"></ul></section>
+    <section class="card matches"><div class="hd"><b>Football</b></div><ul data-slot="matches"></ul></section>
+  </div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const hours = DASH.DATA.weather.hours;
+  const temps = hours.map((h) => h.temp);
+  const lo = Math.min(...temps) - 1, hi = Math.max(...temps) + 1;
+  const ys = temps.map((t) => (t - lo) / (hi - lo));
+  document.querySelectorAll('#chart .wx').forEach((li, i) => li.style.setProperty('--y', ys[i]));
+  const pts = ys.map((y, i) => [50 + i * 100, (1 - y) * 100]);
+  const [a, b, c] = pts;
+  const d = `M0 ${a[1]} L${a[0]} ${a[1]} C${a[0] + 50} ${a[1]} ${b[0] - 50} ${b[1]} ${b[0]} ${b[1]} S${c[0] - 50} ${c[1]} ${c[0]} ${c[1]} L300 ${c[1]}`;
+  document.getElementById('line').setAttribute('d', d);
+  document.getElementById('area').setAttribute('d', d + ' L300 100 L0 100 Z');
+});
+</script>
+</body>
+</html>

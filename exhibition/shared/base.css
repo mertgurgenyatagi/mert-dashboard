@@ -1,0 +1,57 @@
+/* Behaviour shared by every design. Looks belong in each design's own CSS. */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; background: none; border: 0; outline: none; padding: 0; margin: 0; min-width: 0; }
+textarea { resize: none; display: block; width: 100%; height: 100%; }
+svg { display: block; width: 100%; height: 100%; }
+[contenteditable] { outline: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* image */
+[data-slot="photo"] { position: relative; overflow: hidden; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.img-change { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; padding: 10px; z-index: 2; }
+
+/* small × on hover */
+.x { opacity: 0; width: 26px; height: 26px; padding: 6px; flex: none; transition: opacity .15s; }
+.task:hover .x, .ev:hover .x, .x:focus-visible { opacity: 1; }
+
+/* tasks */
+.task { display: flex; align-items: center; }
+.tick { flex: none; display: grid; place-items: center; }
+.tick svg { opacity: 0; }
+.task.is-done .tick svg { opacity: 1; }
+.task-add .tick svg { opacity: 1; }
+.task-text { flex: 1; min-width: 0; }
+.task.is-done .task-text { text-decoration: line-through; }
+.task-input { flex: 1; }
+
+/* events */
+.ev { display: flex; align-items: center; }
+.ev-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* matches */
+.m { display: grid; align-items: center; }
+.m-home, .m-away { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.m-away { justify-content: flex-start; }
+.crest { flex: none; width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); }
+
+/* bookmarks */
+.bm { display: flex; flex-direction: column; align-items: center; }
+.bm-icon { display: grid; place-items: center; }
+
+/* wikipedia */
+[data-slot="wiki"] { display: flex; align-items: center; }
+.wiki-input { flex: 1; }
+.wiki-w { flex: none; }
+
+/* calendar */
+.cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-day { position: relative; min-width: 0; }
+.cal-ev { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

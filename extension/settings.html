@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<link rel="icon" href="icons/house.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/settings.css">
+<script src="js/store.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a class="btn back" href="newtab.html">← Back</a>
+    <h1>Settings</h1>
+    <p class="muted">Everything saves as soon as you change it.</p>
+  </header>
+
+  <section>
+    <h2>Empty space</h2>
+    <label class="slider">At the sides <input type="range" data-setting="padX" min="56" max="220" step="4"><output></output></label>
+    <label class="slider">Above and below <input type="range" data-setting="padY" min="8" max="96" step="4"><output></output></label>
+    <label class="slider">Between panels <input type="range" data-setting="gap" min="8" max="40" step="2"><output></output></label>
+    <button class="btn" type="button" id="reset-space">Reset</button>
+  </section>
+
+  <section id="bookmarks">
+    <h2>Bookmarks</h2>
+    <p class="muted">In order, left to right and top to bottom. A circle with no address shows one of your most visited sites, unless you’ve removed what was in it.</p>
+    <ol id="bookmark-rows"></ol>
+  </section>
+
+  <section>
+    <h2>Hidden sites</h2>
+    <p class="muted">Sites you’ve removed. They aren’t used to fill circles until you allow them again.</p>
+    <ul id="hidden-sites"></ul>
+  </section>
+
+  <section>
+    <h2>What’s shown</h2>
+    <div class="checks" id="parts"></div>
+    <p class="muted">Hiding something leaves everything else where it is.</p>
+  </section>
+
+  <section>
+    <h2>Image</h2>
+    <div class="row">
+      <label><input type="radio" name="imageFit" value="contain"> Show all of it</label>
+      <label><input type="radio" name="imageFit" value="cover"> Crop it to fill the space</label>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="choose-image">Choose image…</button>
+      <button class="btn" type="button" id="remove-image">Remove</button>
+      <span class="muted" id="image-state"></span>
+      <input type="file" id="image-file" accept="image/*" hidden>
+    </div>
+  </section>
+
+  <section>
+    <h2>Large text</h2>
+    <textarea id="big-text" rows="2" aria-label="Large text"></textarea>
+    <label class="slider">Size <input type="range" data-setting="textScale" min="50" max="160" step="5"><output></output></label>
+  </section>
+
+  <section>
+    <h2>To-do list</h2>
+    <label class="row">Empties every day at <select id="clear-hour"></select></label>
+    <div class="row">
+      <label><input type="checkbox" id="sound"> Ring a bell when a task is ticked</label>
+      <button class="btn" type="button" id="try-bell">Hear it</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Weather</h2>
+    <div class="row">
+      Istanbul at
+      <select class="wx-hour" aria-label="First time"></select>
+      <select class="wx-hour" aria-label="Second time"></select>
+      <select class="wx-hour" aria-label="Third time"></select>
+    </div>
+  </section>
+
+  <section>
+    <h2>Colours</h2>
+    <div class="row">
+      <label><input type="radio" name="theme" value="light"> Light</label>
+      <label><input type="radio" name="theme" value="dark"> Dark</label>
+    </div>
+  </section>
+</main>
+
+<script src="js/lib.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>
