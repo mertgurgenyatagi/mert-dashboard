@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<link rel="icon" href="icons/house.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<script src="js/store.js"></script>
+</head>
+<body>
+<!-- Nothing here takes focus on load: the cursor must stay in the address bar. -->
+<nav class="corner" aria-label="Page">
+  <a class="corner-btn" href="settings.html" title="Settings" aria-label="Settings" data-icon="settings"></a>
+  <button class="corner-btn" id="theme-toggle" type="button"></button>
+</nav>
+
+<main class="page">
+  <div class="left">
+    <div class="launch">
+      <nav class="shortcuts" data-part="bookmarks" aria-label="Bookmarks"><ul id="bookmarks"></ul></nav>
+      <div class="mid">
+        <div class="wiki" data-part="wiki">
+          <label class="tile wiki-box">
+            <span class="wiki-w" data-icon="wikipedia"></span>
+            <input class="wiki-input" id="wiki-input" type="text" placeholder="Search Wikipedia" autocomplete="off" spellcheck="false" role="combobox" aria-label="Go to a Wikipedia article" aria-expanded="false" aria-controls="wiki-list" aria-autocomplete="list">
+            <kbd class="wiki-kbd">↵</kbd>
+          </label>
+          <ul class="wiki-list" id="wiki-list" role="listbox" hidden></ul>
+        </div>
+        <section class="tile notes" data-part="notes">
+          <label class="lbl" for="notes">Notes</label>
+          <textarea id="notes" spellcheck="false"></textarea>
+        </section>
+      </div>
+    </div>
+
+    <section class="tile hero" data-part="image" aria-label="Image">
+      <img class="photo" id="photo" alt="" hidden>
+      <p class="hero-empty" id="photo-empty" hidden>Add your image with the button in the corner.</p>
+      <button class="img-change" id="photo-change" type="button" title="Change image" aria-label="Change image" data-icon="image"></button>
+      <input type="file" id="photo-file" accept="image/*" hidden>
+      <div class="caption" data-part="bigtext">
+        <p class="bigtext" id="bigtext" contenteditable="plaintext-only" spellcheck="false" aria-label="Large text"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="centre">
+    <section class="tile weather" data-part="weather" aria-label="Weather">
+      <div class="weather-top"><b>Istanbul</b><span id="wx-range"></span></div>
+      <ul id="wx-list"></ul>
+    </section>
+    <section class="tile todo" data-part="todo">
+      <h2>To do</h2>
+      <ul id="tasks"></ul>
+      <label class="task task-add">
+        <span class="tick" data-icon="plus" aria-hidden="true"></span>
+        <input class="task-input" id="task-input" type="text" placeholder="Add a task" aria-label="Add a task" autocomplete="off">
+      </label>
+    </section>
+  </div>
+
+  <div class="side">
+    <section class="tile events" data-part="upcoming">
+      <h2>Coming up</h2>
+      <ul id="upcoming"></ul>
+    </section>
+    <section class="tile cal" data-part="calendar" aria-label="Calendar">
+      <div class="cal-top">
+        <h2 id="cal-month"></h2>
+        <div class="cal-nav">
+          <span class="cal-year" id="cal-year"></span>
+          <button class="cal-arrow" id="cal-prev" type="button" title="Earlier weeks" aria-label="Earlier weeks" data-icon="left"></button>
+          <button class="cal-arrow" id="cal-next" type="button" title="Later weeks" aria-label="Later weeks" data-icon="right"></button>
+        </div>
+      </div>
+      <div class="cal-head" id="cal-head"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </section>
+  </div>
+</main>
+
+<script src="js/lib.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/bookmarks.js"></script>
+<script src="js/wiki.js"></script>
+<script src="js/picture.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

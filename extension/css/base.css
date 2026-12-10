@@ -1,0 +1,103 @@
+/* Shared by the dashboard and the settings page: font, colours, basics. */
+
+/* Bricolage Grotesque, bundled so nothing is fetched for a new tab. Licence: fonts/OFL.txt */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: block;
+  src: url('../fonts/bricolage-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: block;
+  src: url('../fonts/bricolage-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ECE8E0;
+  --panel: #FFFFFF;
+  --ink: #161A2B;
+  --muted: #5E6072;
+  --faint: #A6A49E;
+  --line: #D8D4CB;
+  --row: #F4F2EE;
+  --card: #EFEEEC;
+  --accent: #1E3FB0;
+  --on-accent: #FFFFFF;
+  --danger: #C13A2A;
+  --weather: #C7DCF7;
+  --weather-ink: #0F2456;
+  --weather-chip: rgba(255, 255, 255, .7);
+  --notes: #F8E27A;
+  --notes-ink: #3A3210;
+  --cal: #17171A;
+  --cal-ink: #FFFFFF;
+  --cal-day: #26262A;
+  --cal-busy: #45454B;
+  --cal-past: rgba(255, 255, 255, .03);
+  --cal-past-busy: #2C2C31;
+  --cal-today: #FFFFFF;
+  --cal-today-ink: #17171A;
+  --r: 30px;
+  --shadow: 0 2px 0 rgba(40, 30, 10, .04), 0 18px 32px -18px rgba(40, 30, 10, .38), 0 4px 10px -4px rgba(40, 30, 10, .12);
+}
+
+/* An extremely dark gray, switched by hand only. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0D0D0E;
+  --panel: #19191B;
+  --ink: #ECEAE5;
+  --muted: #9D9CA2;
+  --faint: #66656B;
+  --line: #3A3A3F;
+  --row: #242427;
+  --card: #242427;
+  --accent: #4F6FE8;
+  --on-accent: #FFFFFF;
+  --danger: #D2503F;
+  --weather: #15213A;
+  --weather-ink: #CBDCF9;
+  --weather-chip: rgba(255, 255, 255, .08);
+  --notes: #2A2512;
+  --notes-ink: #EADC9E;
+  --cal: #19191B;
+  --cal-ink: #ECEAE5;
+  --cal-day: #232326;
+  --cal-busy: #3C3C42;
+  --cal-past: rgba(255, 255, 255, .022);
+  --cal-past-busy: #29292D;
+  --cal-today: #E8E6E0;
+  --cal-today-ink: #17171A;
+  --shadow: 0 18px 32px -18px rgba(0, 0, 0, .9), 0 4px 10px -4px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 15px/1.4 'Bricolage Grotesque', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { min-width: 0; }
+svg { display: block; width: 100%; height: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn { padding: 8px 18px; border-radius: 99px; background: var(--row); font-weight: 700; }
+.btn:hover { filter: brightness(.95); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.danger { background: var(--danger); color: #fff; }
