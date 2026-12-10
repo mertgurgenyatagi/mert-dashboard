@@ -22,16 +22,17 @@
       { text: 'Write a song', done: false },
       { text: 'Turn up the heating', done: true },
     ],
+    // short: the calendar label, at most two words of five characters
     events: [
-      { date: d(12, 3), name: 'Club meeting' },
-      { date: d(12, 10), name: 'Film club 19:00' },
-      { date: d(12, 11), name: 'English class 14:00' },
-      { date: d(12, 14), name: 'Marketing presentation' },
-      { date: d(12, 16), name: 'Statistics exam' },
-      { date: d(12, 18), name: 'English class 14:00' },
-      { date: d(12, 19), name: 'Dinner date' },
-      { date: d(12, 22), name: 'Group project meeting' },
-      { date: d(12, 28), name: 'Accounting exam' },
+      { date: d(12, 3), name: 'Club meeting', short: 'club meet' },
+      { date: d(12, 10), name: 'Film club 19:00', short: 'film club' },
+      { date: d(12, 11), name: 'English class 14:00', short: 'eng class' },
+      { date: d(12, 14), name: 'İTÜFK Portre Sunumu', short: 'itufk sunum' },
+      { date: d(12, 16), name: 'Statistics exam', short: 'stat exam' },
+      { date: d(12, 18), name: 'English class 14:00', short: 'eng class' },
+      { date: d(12, 19), name: 'Dinner date', short: 'date' },
+      { date: d(12, 22), name: 'Group project meeting', short: 'group meet' },
+      { date: d(12, 28), name: 'Accounting exam', short: 'acct exam' },
     ],
     matches: [
       { date: d(12, 6), home: 'Man United', away: 'Aston Villa', score: [2, 1], comp: 'Premier League' },
@@ -58,11 +59,11 @@
       { name: 'GitHub', icon: 'github', brand: 'var(--gh, #181717)', url: 'https://github.com', auto: true },
     ],
     teams: {
-      'Man United': ['#DA291C', '#FBE122'],
-      'Aston Villa': ['#670E36', '#95BFE5'],
-      'Fenerbahçe': ['#FFED00', '#163962'],
-      'Galatasaray': ['#A90432', '#FDB912'],
-      'Liverpool': ['#C8102E', '#00B2A9'],
+      'Man United': ['#DA291C', '#FBE122', 'MUN'],
+      'Aston Villa': ['#670E36', '#95BFE5', 'AVL'],
+      'Fenerbahçe': ['#FFED00', '#163962', 'FB'],
+      'Galatasaray': ['#A90432', '#FDB912', 'GS'],
+      'Liverpool': ['#C8102E', '#00B2A9', 'LIV'],
     },
   };
 
@@ -142,7 +143,7 @@
       if (i % 7 > 4) cls.push('is-weekend');
       if (evs.length) cls.push('has-event');
       if (dt.getDate() === 1) cls.push('is-first');
-      cells += `<div class="${cls.join(' ')}"><span class="n">${dt.getDate()}</span>${dt.getDate() === 1 ? `<span class="cal-mon">${MON[dt.getMonth()]}</span>` : ''}${evs.map((e) => `<span class="cal-ev">${esc(e.name)}</span>`).join('')}</div>`;
+      cells += `<div class="${cls.join(' ')}"><span class="n">${dt.getDate()}</span>${dt.getDate() === 1 ? `<span class="cal-mon">${MON[dt.getMonth()]}</span>` : ''}${evs.map((e) => `<span class="cal-ev">${esc(el.dataset.labels === 'short' ? e.short : e.name)}</span>`).join('')}</div>`;
     }
     el.innerHTML = `<div class="cal-head">${head}</div><div class="cal-grid">${cells}</div>`;
   };
@@ -201,14 +202,17 @@
 
   R.matches = (el) => {
     const crest = (t) => { const [a, b] = DATA.teams[t]; return `<i class="crest" style="--c1:${a};--c2:${b}"></i>`; };
+    const team = (t) => el.dataset.names === 'short'
+      ? `<span class="m-team" title="${t}">${DATA.teams[t][2]}</span>`
+      : `<span class="m-team">${t}</span>`;
     el.innerHTML = DATA.matches.map((m) => {
       const played = !!m.score;
       const q = encodeURIComponent(`${m.home} vs ${m.away} ${m.date.getDate()} ${MONTH[m.date.getMonth()]} ${m.date.getFullYear()}`);
       return `<li><a class="m ${played ? 'is-played' : 'is-next'}" href="https://www.google.com/search?q=${q}">
         <span class="m-when"><span class="m-date">${short(m.date)}</span><span class="m-rel">${played ? 'Full time' : rel(m.date)}</span></span>
-        <span class="m-home">${crest(m.home)}<span class="m-team">${m.home}</span></span>
+        <span class="m-home">${crest(m.home)}${team(m.home)}</span>
         <span class="m-mid">${played ? `<b>${m.score[0]}</b><span class="m-dash">–</span><b>${m.score[1]}</b>` : `<span class="m-time">${m.time}</span>`}</span>
-        <span class="m-away"><span class="m-team">${m.away}</span>${crest(m.away)}</span>
+        <span class="m-away">${team(m.away)}${crest(m.away)}</span>
         <span class="m-comp">${m.comp}</span>
       </a></li>`;
     }).join('');
