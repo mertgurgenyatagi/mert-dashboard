@@ -1,39 +1,32 @@
 # Layout
 
-What is on the screen. Current as of questionnaire 10.
+What is on the screen. Current as of questionnaire 15.
+
+Mert [drew the page](layout_sketch.jpg), then rearranged it after seeing it built. [Bento](../exhibition/designs/04.html) shows the arrangement.
 
 ## Rules
 
-- Fits one computer screen without scrolling.
+- One screen, no scrolling, in the normal browser view as well as full screen.
 - Nothing opens up or can be enlarged.
-- Big, like a ledger.
+- Airy, with more empty space around the edges than the Bento mock-up has.
+- Parts don't need to be movable ("probably not").
 
-## What's on it
+## Arrangement
 
-Mert ranked these four, in the order the eyes should find them:
-
-| Priority | Part | Notes | Details |
-|---|---|---|---|
-| 1 | Calendar | Week by week, today on the second row | [calendar.md](calendar.md) |
-| 2 | Upcoming events | A list, side by side with the calendar | [calendar.md](calendar.md) |
-| 3 | Tasks | Replaces Todoist. Usually two at most | [tasks.md](tasks.md) |
-| 4 | Shortcuts | Logos | [shortcuts.md](shortcuts.md) |
-
-These were added without a rank:
-
-| Part | Notes | Details |
+| Column | Top | Bottom |
 |---|---|---|
-| Matches | Their own section | [matches.md](matches.md) |
-| Image | Currently the laundry chart | [image_and_text.md](image_and_text.md) |
-| Large text | Click to change | [image_and_text.md](image_and_text.md) |
-| Wikipedia box | Jumps straight to an article | [wikipedia.md](wikipedia.md) |
-| Today's date and time | | |
+| Left | [Bookmarks](shortcuts.md) (3 by 3) beside the [Wikipedia box](wikipedia.md) and [notes](notes.md): 60% of the height | The [image with the large text](image_and_text.md) on it: 40% |
+| Middle | [Weather](weather.md): 30% | [To-do list](tasks.md): 70% |
+| Right | [Coming up](calendar.md#coming-up): the next three events | [Calendar](calendar.md) |
 
-## Elsewhere
+The [settings](settings.md) button and the light/dark switch are at the top left.
 
-- A [settings page](settings.md) for customisation.
+## Dropped
 
-## Open
+- [Football](matches.md).
+- Today's date and time.
+- A Claude chat inside the page, which would need a paid API key. Notes took its place.
 
-- Where each part sits and how much room it gets. This is for the [design process](look_and_sound.md).
-- The screen's size and resolution.
+## Screen
+
+1920 by 1080 with Windows scaling that appears to be 125%, so in CSS pixels the page gets about 1536 by 703 in the normal browser view and 1536 by 864 in full screen.

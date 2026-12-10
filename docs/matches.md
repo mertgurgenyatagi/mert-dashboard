@@ -1,6 +1,6 @@
 # Matches
 
-Football, in its own section of the page. Current as of questionnaire 10.
+**Dropped.** Football is not on the page. This is kept only as a record of what was planned.
 
 ## Behaviour
 

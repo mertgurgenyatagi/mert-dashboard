@@ -1,30 +1,37 @@
 # Look and sound
 
-Current as of questionnaire 10.
+Current as of questionnaire 15.
 
-## Design comes next, separately
+## The design
 
-> "We'll do a hallmark design exhibition process, so don't worry too much about design for now. Just focus on what the html will include."
+[Bento](../exhibition/designs/04.html), picked from an exhibition of ten and then refined with Mert's feedback.
 
-What follows is only what has come up so far, as input to that process.
+- Modern and good to look at, not plain.
+- Rounded panels and shadows. No glows.
+- Airy rather than busy, with more empty space around the edges than the mock-up has.
 
-## Said so far
+## Light and dark
 
-- Dark.
-- Blue is the colour Mert would most like to see against the dark.
-- Big, like an old ledger.
-- Shortcuts are logos.
-- Ticked tasks are crossed out and faded.
-- Ticking a task rings a bell.
+- Opens light the first time. Bento is the light mode.
+- Dark mode has an extremely dark gray background. It hasn't been designed yet.
+- Switched by hand only. The page never turns dark by itself.
+
+## Decided on Bento
+
+- The calendar is monochrome with white text, for readability. Its text is large and thin.
+- The calendar's day cells are square, even if the calendar has to grow for it.
+- Coming up is white with light grey cards. Blue versions were tried and rejected.
+
+## Details
+
+| Thing | How it looks or sounds |
+|---|---|
+| Bookmarks | Round logos with names underneath |
+| Large text | As typed, not all capitals |
+| Ticked task | Moves to the bottom, crossed out and faded |
+| Tick sound | A bell. The one made in the browser is good enough |
+| Browser tab | Called "Home", with a house icon |
 
 ## Mood
 
 An office room, in the morning, with coffee.
-
-## Open
-
-- Arrangement of the page.
-- Typefaces.
-- Which blue.
-- How literal the ledger should be.
-- What kind of bell.

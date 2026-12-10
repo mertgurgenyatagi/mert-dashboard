@@ -1,6 +1,6 @@
 # Tasks
 
-The to-do list. It replaces Todoist. Current as of questionnaire 10.
+The to-do list. It replaces Todoist. Current as of questionnaire 15.
 
 ## Behaviour
 
@@ -10,11 +10,12 @@ The to-do list. It replaces Todoist. Current as of questionnaire 10.
 | Edit | A task can be changed after it's typed |
 | Reorder | By hand |
 | Delete | A small × appears when pointing at the task |
-| Tick | A bell rings; the task moves to the bottom, crossed out and faded |
+| Tick | A bell rings, and the task visibly moves to the bottom, crossed out and faded |
 | 8 a.m., every day | All tasks disappear for good, ticked or not |
 
 - Tasks are only ever for the current day.
 - No recurring tasks.
+- No undo button.
 - Ticking the last task does nothing special.
 - No history of old tasks.
 
