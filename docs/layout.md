@@ -7,7 +7,7 @@ Mert [drew the page](layout_sketch.jpg), then rearranged it after seeing it buil
 ## Rules
 
 - One screen, no scrolling, in the normal browser view as well as full screen.
-- Nothing opens up or can be enlarged.
+- Nothing opens up or can be enlarged. The one exception, asked for after using it: the [to-do list](tasks.md) can be made bigger, over the right side of the page.
 - Airy, with more empty space around the edges than the Bento mock-up has.
 - Parts don't need to be movable ("probably not").
 

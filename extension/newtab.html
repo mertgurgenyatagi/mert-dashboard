@@ -52,7 +52,13 @@
       <ul id="wx-list"></ul>
     </section>
     <section class="tile todo" data-part="todo">
-      <h2>To do</h2>
+      <div class="todo-top">
+        <h2>To do</h2>
+        <div class="todo-tools">
+          <button class="todo-btn" id="task-copy" type="button" title="Copy all tasks" aria-label="Copy all tasks" data-icon="copy"></button>
+          <button class="todo-btn" id="task-grow" type="button" title="Make the list bigger" aria-label="Make the list bigger" aria-pressed="false" data-icon="grow"></button>
+        </div>
+      </div>
       <ul id="tasks"></ul>
       <label class="task task-add">
         <span class="tick" data-icon="plus" aria-hidden="true"></span>
