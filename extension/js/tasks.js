@@ -152,5 +152,38 @@ const Tasks = (() => {
     [...list.querySelectorAll('.task:not(.is-done)')].at(-1)?.scrollIntoView({ block: 'nearest' });
   });
 
+  /* Every task, ticked or not, as plain text: one to a line. */
+  const copy = document.getElementById('task-copy');
+  let copied;
+  copy.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(load().map((t) => t.text).join('\n'));
+    copy.innerHTML = Icons.all.check; // says it worked, then goes back
+    clearTimeout(copied);
+    copied = setTimeout(() => { copy.innerHTML = Icons.all.copy; }, 1200);
+  });
+
+  /* The list can be made big, over the right side of the page. Only this tab, and only until
+     it's shrunk again: nothing is saved, so every new tab opens as usual. */
+  const section = list.closest('.todo');
+  const grow = document.getElementById('task-grow');
+  const isBig = () => section.classList.contains('is-big');
+  function setBig(big) {
+    const apply = () => {
+      section.classList.toggle('is-big', big);
+      grow.innerHTML = Icons.all[big ? 'shrink' : 'grow'];
+      grow.title = big ? 'Back to the dashboard' : 'Make the list bigger';
+      grow.setAttribute('aria-label', grow.title);
+      grow.setAttribute('aria-pressed', big);
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !still) document.startViewTransition(apply);
+    else apply();
+  }
+  grow.addEventListener('click', () => setBig(!isBig()));
+  // Escape shrinks it, unless it was cancelling an edit to a task.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isBig() && !e.defaultPrevented) setBig(false);
+  });
+
   return { render, refresh };
 })();
