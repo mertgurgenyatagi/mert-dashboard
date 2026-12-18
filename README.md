@@ -27,7 +27,7 @@ Leave the folder where it is, because Thorium runs the page from there. After ch
 
 > "I'm aware of everything and can drink my coffee."
 
-A single screen that doesn't scroll. Nothing on it opens or enlarges.
+A single screen that doesn't scroll. Nothing on it opens or enlarges, except that the to-do list can be made bigger for a while.
 
 | Left | Middle | Right |
 |---|---|---|

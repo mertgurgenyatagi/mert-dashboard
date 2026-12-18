@@ -17,7 +17,7 @@ The object it resembles is a big old ledger, mainly because it's big.
 ## Principles
 
 1. **Everything is visible at once.** One screen, no scrolling.
-2. **Everything is fixed.** Nothing opens, expands or enlarges.
+2. **Everything is fixed.** Nothing opens, expands or enlarges, apart from the to-do list, which can be made bigger until it's shrunk again.
 3. **Show, don't nag.** Upcoming events only need to be seen. No warnings.
 4. **Each day starts clean.** The task list empties at 8 a.m.
 5. **A launchpad, not a trap.** It should get Mert to YouTube and everywhere else faster.

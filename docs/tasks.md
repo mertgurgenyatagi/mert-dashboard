@@ -11,6 +11,8 @@ The to-do list. It replaces Todoist. Current as of questionnaire 15.
 | Reorder | By hand |
 | Delete | A small × appears when pointing at the task |
 | Tick | A bell rings, and the task visibly moves to the bottom, crossed out and faded |
+| Copy | A button by the heading copies every task, ticked ones too, as plain text, one per line |
+| Make bigger | A button by the heading makes the list take the place of weather, Coming up and the calendar. The bookmarks, Wikipedia, notes and image stay. The same button or Esc shrinks it. Only in that tab: other tabs and new ones stay as usual |
 | 8 a.m., every day | All tasks disappear for good, ticked or not |
 
 - Tasks are only ever for the current day.
